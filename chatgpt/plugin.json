@@ -1,11 +1,32 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "trantor-marketing",
-  "version": "0.3.0",
-  "description": "Crea un dashboard de marketing en vivo con tus datos de Meta Ads, Instagram, Facebook y Google Analytics 4, con alertas priorizadas, comparativa con el periodo anterior y lecturas escritas por Claude.",
   "author": {
-    "name": "Trantor",
-    "url": "https://trantorai.ws"
+    "email": "l.lozada@trantor.ws",
+    "name": "Trantor Team"
   },
-  "license": "MIT"
+  "description": "Dashboards e informes con datos de Meta Ads, Instagram, Facebook y Google Analytics 4.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "capabilities": [],
+        "category": "Data & Analytics",
+        "defaultPrompt": "Build a marketing dashboard with my Trantor accounts.",
+        "developerName": "Trantor Team",
+        "displayName": "Trantor AI Marketing",
+        "longDescription": "Build marketing dashboards and reports with data from Meta Ads, Instagram, Facebook, and Google Analytics 4. Track campaigns, posts, and web analytics using Trantor's OAuth connection.",
+        "shortDescription": "Dashboards updated with marketing data"
+      }
+    }
+  },
+  "keywords": [
+    "marketing",
+    "analytics",
+    "meta-ads",
+    "instagram",
+    "facebook",
+    "google-analytics"
+  ],
+  "license": "MIT",
+  "name": "trantor-ai-marketing",
+  "version": "0.5.0"
 }
