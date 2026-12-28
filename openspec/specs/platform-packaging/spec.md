@@ -25,8 +25,8 @@ El repo SHALL mantener `.claude-plugin/marketplace.json` en la raíz con el plug
 - **THEN** se instala el plugin desde `claude/` con sus skills y el servidor MCP Trantor disponibles
 
 #### Scenario: Skills que usan scripts compartidos
-- **WHEN** un skill de área ejecuta `${CLAUDE_SKILL_DIR}/../dashboard-marketing/scripts/...` tras la instalación
-- **THEN** el script se encuentra y se ejecuta igual que antes de la reorganización
+- **WHEN** se instala el plugin desde `claude/`
+- **THEN** ninguna skill ejecuta scripts de otra skill: el plugin ya no incluye `dashboard-marketing/scripts/` y cada skill funciona solo con las tools del servidor MCP
 
 ### Requirement: README general y README por plataforma
 El repo SHALL tener un `README.md` en la raíz que describa el proyecto, liste las plataformas con su estado y enlace al README de cada una. Cada carpeta de plataforma SHALL tener su propio `README.md`.

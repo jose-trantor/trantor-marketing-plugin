@@ -4,17 +4,17 @@
     "email": "l.lozada@trantor.ws",
     "name": "Trantor Team"
   },
-  "description": "Dashboards e informes con datos de Meta Ads, Instagram, Facebook y Google Analytics 4.",
+  "description": "Dashboard de marketing y análisis por área con datos de Meta Ads, Instagram, Facebook y Google Analytics 4.",
   "extensions": {
     "com.openai": {
       "interface": {
         "capabilities": [],
         "category": "Data & Analytics",
-        "defaultPrompt": "Build a marketing dashboard with my Trantor accounts.",
+        "defaultPrompt": "Show me my Trantor marketing dashboard.",
         "developerName": "Trantor Team",
         "displayName": "Trantor AI Marketing",
-        "longDescription": "Build marketing dashboards and reports with data from Meta Ads, Instagram, Facebook, and Google Analytics 4. Track campaigns, posts, and web analytics using Trantor's OAuth connection.",
-        "shortDescription": "Dashboards updated with marketing data"
+        "longDescription": "Open Trantor's marketing dashboard with your Meta Ads, Instagram, Facebook and Google Analytics 4 data, and get a written analysis of each area compared with the previous period, with conclusions and next steps.",
+        "shortDescription": "Marketing dashboard and analysis"
       }
     }
   },
@@ -28,5 +28,5 @@
   ],
   "license": "MIT",
   "name": "trantor-ai-marketing",
-  "version": "0.5.0"
+  "version": "1.0.0"
 }

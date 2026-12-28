@@ -2,47 +2,75 @@
 
 ## Purpose
 
-Skills independientes por área (Meta Ads, Instagram, Facebook, GA4) que instalan sus propios datasets y pestañas en el dashboard de forma incremental, sin modificar las áreas ya instaladas.
+Skills de análisis por área (Meta · Rendimiento, Meta · Awareness, Meta · Creatividades, Instagram, Facebook y GA4) que consultan las tools de datos de Trantor y entregan un análisis en texto comparado con el periodo anterior, con las mínimas consultas y sin crear artifacts, datasets ni pestañas.
 
 ## Requirements
 
-### Requirement: Cada área tiene un skill independiente que instala sus datasets y pestañas
-El sistema SHALL tener 4 skills de área: `meta-ads`, `instagram`, `facebook`, `ga4`. Cada skill genera únicamente los datasets de su área, escribe `files/manifest.json` actualizado y no modifica los datasets de otras áreas.
+### Requirement: Cada área tiene una skill de análisis
+El sistema SHALL tener 6 skills de análisis: `meta-rendimiento`, `meta-awareness`, `meta-creatividades`, `instagram`, `facebook` y `ga4`. Cada una consulta las tools de datos de Trantor de su área y entrega un análisis en texto. Ninguna crea artifacts, datasets ni pestañas.
 
-#### Scenario: Instalación de Meta Ads
-- **WHEN** el skill `meta-ads` se ejecuta con la selección del usuario
-- **THEN** genera los datasets `m_acc_cur/prev`, `m_camp_cur/prev`, `m_ads_cur/prev`, `m_daily`, `aw_camp_cur/prev/7d`, `aw_ads_cur/prev`, `aw_daily`, `cr_ads` (14 datasets) y añade `["meta", "awareness", "creatividades"]` a `installed_tabs` en el manifest
+#### Scenario: Análisis de rendimiento de Meta
+- **WHEN** el usuario pregunta "¿cómo van mis campañas de Meta este mes?"
+- **THEN** la skill `meta-rendimiento` consulta `meta_insights` y responde en texto, sin crear un artifact
 
-#### Scenario: Instalación de Instagram
-- **WHEN** el skill `instagram` se ejecuta con la cuenta de Instagram seleccionada
-- **THEN** genera los datasets `ig_d_cur/prev`, `ig_p_cur/prev`, `ig_profile`, `ig_follows_30d` (6 datasets) y añade `"instagram"` a `installed_tabs` en el manifest
+#### Scenario: Análisis de Instagram
+- **WHEN** el usuario pregunta "¿qué publicaciones de Instagram funcionaron mejor?"
+- **THEN** la skill `instagram` consulta `instagram_media` y responde con las mejores y peores publicaciones del periodo
 
-#### Scenario: Instalación de Facebook
-- **WHEN** el skill `facebook` se ejecuta con la página de Facebook seleccionada
-- **THEN** genera los datasets `fb_d_cur/prev`, `fb_posts`, `fb_profile` (4 datasets) y añade `"facebook"` a `installed_tabs` en el manifest
+### Requirement: El análisis compara con el periodo anterior
+Salvo que el usuario pida otra cosa, cada skill de análisis SHALL usar los últimos 15 días y compararlos con los 15 anteriores, e indicar las fechas exactas en la respuesta.
 
-#### Scenario: Instalación de GA4
-- **WHEN** el skill `ga4` se ejecuta con la propiedad de GA4 seleccionada
-- **THEN** genera los datasets `ga_t_cur/prev`, `ga_d_cur`, `ga_ch_cur/prev`, `ga_ev_cur/prev`, `ga_items_cur`, `ga_lp_cur`, `ga_seg_cur`, `ga_src_cur`, `ga_city_cur` (13 datasets) y añade `"web"` a `installed_tabs` en el manifest
+#### Scenario: Periodo por defecto
+- **WHEN** el usuario pide un análisis sin decir fechas
+- **THEN** la respuesta indica el periodo actual y el anterior con fechas, y compara las métricas principales entre ambos
 
-### Requirement: El skill de área usa el onboarding parcial para obtener solo las cuentas necesarias
-Cada skill de área SHALL invocar el onboarding únicamente para las cuentas de su área. Si el onboarding ya completó esas cuentas en la conversación actual, no vuelve a preguntar.
+#### Scenario: Periodo pedido
+- **WHEN** el usuario pide "octubre"
+- **THEN** la skill analiza del 1 al 31 de octubre y lo compara con septiembre completo
 
-#### Scenario: Meta Ads requiere solo cuenta publicitaria
-- **WHEN** el skill `meta-ads` necesita la selección y el onboarding ya tiene la cuenta publicitaria elegida
+### Requirement: El análisis sigue un formato común
+Cada análisis SHALL empezar con 4 a 7 puntos, cada uno con una conclusión en negrita, el dato que la respalda y qué hacer, y SHALL priorizar los problemas que cuestan dinero o rompen la medición. Las hipótesis SHALL marcarse como tales.
+
+#### Scenario: Problema de medición
+- **WHEN** las compras de GA4 caen a cero mientras los inicios de pago se mantienen
+- **THEN** el primer punto del análisis de `ga4` es ese problema de medición, con las cifras y la recomendación de comparar con los pedidos reales
+
+### Requirement: Las métricas de personas únicas no se suman
+Las skills de análisis MUST NOT sumar alcance ni cuentas que interactúan entre días, campañas o cuentas. Para el total de un periodo SHALL pedirlo agregado a la tool (`granularity: "total"` o `time_increment: "all_days"` al nivel del conjunto).
+
+#### Scenario: Alcance de Instagram de un periodo
+- **WHEN** la skill `instagram` necesita el alcance de 30 días
+- **THEN** consulta `instagram_insights` con `granularity: "total"` y no suma el alcance diario
+
+#### Scenario: Alcance de varias campañas
+- **WHEN** la skill `meta-awareness` informa del alcance conjunto de tres campañas
+- **THEN** consulta `meta_insights` a nivel de cuenta para el periodo, no suma el alcance de cada campaña
+
+### Requirement: Las campañas de Meta se comparan dentro de su tipo
+Las skills de Meta SHALL agrupar las campañas por tipo según su objetivo (Mensajes, Venta web, Tráfico, Alcance) y comparar cada una con su propio resultado y coste por resultado. MUST NOT comparar costes por resultado entre tipos distintos.
+
+#### Scenario: Campañas de mensajes y de venta
+- **WHEN** la cuenta tiene una campaña de mensajes y otra de venta web
+- **THEN** el análisis da el coste por conversación de la primera y el coste por compra y el ROAS de la segunda, sin compararlos entre sí
+
+### Requirement: El skill de análisis usa el onboarding parcial para obtener solo las cuentas necesarias
+Cada skill de análisis SHALL invocar el onboarding únicamente para las cuentas de su área. Si el onboarding ya completó esas cuentas en la conversación actual, no vuelve a preguntar.
+
+#### Scenario: Meta requiere solo cuenta publicitaria
+- **WHEN** la skill `meta-rendimiento` necesita la selección y el onboarding ya tiene la cuenta publicitaria elegida
 - **THEN** usa esa selección directamente sin volver a preguntar por página de Facebook, Instagram o GA4
 
 #### Scenario: Instagram requiere solo cuenta de Instagram
-- **WHEN** el skill `instagram` necesita la selección
+- **WHEN** la skill `instagram` necesita la selección
 - **THEN** el onboarding pregunta solo por la cuenta de Instagram si no está ya elegida
 
-### Requirement: El skill de área genera el título del dashboard antes de la primera instalación
-En la primera área instalada (dashboard nuevo), el skill SHALL sugerir un título al usuario y esperar confirmación antes de crear el artifact.
+### Requirement: Las skills de análisis hacen las mínimas consultas
+Cada llamada a una tool de Trantor puede consumir un crédito del usuario. Las skills de análisis SHALL pedir en una misma consulta todos los campos que necesiten de un periodo y nivel, SHALL reutilizar en la conversación los resultados ya obtenidos para las mismas cuentas y fechas, y MUST NOT repetir una consulta solo para comprobar su formato.
 
-#### Scenario: Sugerencia de título antes de crear el artifact
-- **WHEN** es la primera área que se instala (no existe artifact todavía)
-- **THEN** el skill comunica "Voy a crear el dashboard con el título «[título generado]». Dime si quieres cambiarlo antes de continuar." y espera respuesta antes de llamar a la API de artifact
+#### Scenario: Rendimiento de campañas con comparación
+- **WHEN** la skill `meta-rendimiento` analiza las campañas de una cuenta con comparación
+- **THEN** hace una consulta a `meta_insights` para el periodo actual y otra para el anterior, cada una con todos los campos que usa el análisis
 
-#### Scenario: Título no se repregunta al añadir áreas
-- **WHEN** se añade una nueva área a un dashboard ya existente
-- **THEN** el skill NO vuelve a preguntar por el título
+#### Scenario: Pregunta de seguimiento
+- **WHEN** tras un análisis de Instagram el usuario pregunta por la publicación con más alcance del mismo periodo
+- **THEN** la skill responde con los datos ya obtenidos, sin volver a llamar a `instagram_media`

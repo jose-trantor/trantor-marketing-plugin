@@ -1,8 +1,8 @@
 {
   "name": "trantor-marketing",
   "displayName": "Trantor Marketing",
-  "version": "0.4.0",
-  "description": "Crea un dashboard de marketing en vivo con tus datos de Meta Ads, Instagram, Facebook y Google Analytics 4, con alertas priorizadas, comparativa con el periodo anterior y lecturas escritas por Claude.",
+  "version": "1.0.0",
+  "description": "Abre el dashboard de marketing de Trantor con tus datos de Meta Ads, Instagram, Facebook y Google Analytics 4, y analiza cada área en el chat comparando con el periodo anterior, con conclusiones y qué hacer.",
   "author": {
     "name": "Trantor",
     "url": "https://trantorai.ws"
