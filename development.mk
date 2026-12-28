@@ -26,13 +26,15 @@ DEV_DIR        := $(OUT_DIR)/.dev
 DEV_PLUGIN_DIR := $(DEV_DIR)/claude
 MCP_CLIENT     := python3 -I dev/mcp_client.py
 MCP_TOOLS_FILE := dev/mcp-tools.txt
+MCP_CATALOG_MD   := dev/mcp-catalog.md
+MCP_CATALOG_JSON := dev/mcp-catalog.json
 
 # Se expanden dentro de las recetas, así que solo afectan a los targets de
 # desarrollo: un MCP_TARGET erróneo no rompe claude-build ni chatgpt-build.
 check_mcp_target = $(if $(filter $(MCP_TARGET),$(MCP_TARGETS)),,$(error MCP_TARGET='$(MCP_TARGET)' no es válido; usa uno de: $(MCP_TARGETS)))
 check_mcp_token  = $(if $(MCP_TOKEN),,$(error Falta MCP_TOKEN. Genera uno con `make mcp-token USER_ID=<id>` y expórtalo con `export MCP_TOKEN=...`))
 
-.PHONY: help-dev mcp-token mcp-ping mcp-tools mcp-contract dev-plugin dev-claude dev-clean
+.PHONY: help-dev mcp-token mcp-ping mcp-tools mcp-contract mcp-catalog dev-plugin dev-claude dev-clean
 
 help-dev:
 	@echo ""
@@ -42,6 +44,7 @@ help-dev:
 	@echo "  mcp-ping       - Comprueba que el servidor MCP responde y acepta MCP_TOKEN"
 	@echo "  mcp-tools      - Lista las tools que expone el servidor MCP"
 	@echo "  mcp-contract   - Comprueba que el servidor expone las tools de $(MCP_TOOLS_FILE)"
+	@echo "  mcp-catalog    - Genera la referencia completa de tools en $(MCP_CATALOG_MD) y $(MCP_CATALOG_JSON)"
 	@echo "  dev-plugin     - Genera $(DEV_PLUGIN_DIR) apuntando al servidor MCP"
 	@echo "  dev-claude     - Abre Claude Code con el plugin de $(DEV_PLUGIN_DIR)"
 	@echo "  dev-clean      - Elimina $(DEV_DIR)"
@@ -77,6 +80,12 @@ mcp-contract:
 	$(check_mcp_target)
 	$(check_mcp_token)
 	@$(MCP_CLIENT) contract --url "$(MCP_DEV_URL)" --tools-file "$(MCP_TOOLS_FILE)"
+
+mcp-catalog:
+	$(check_mcp_target)
+	$(check_mcp_token)
+	@$(MCP_CLIENT) catalog --url "$(MCP_DEV_URL)" --tools-file "$(MCP_TOOLS_FILE)" \
+		--md "$(MCP_CATALOG_MD)" --json "$(MCP_CATALOG_JSON)"
 
 dev-plugin:
 	$(check_mcp_target)
