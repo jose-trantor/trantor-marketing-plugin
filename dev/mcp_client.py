@@ -6,6 +6,7 @@ Solo usa la librería estándar. Lo llaman los targets de development.mk:
     python3 -I dev/mcp_client.py ping     --url URL
     python3 -I dev/mcp_client.py tools    --url URL
     python3 -I dev/mcp_client.py contract --url URL --tools-file dev/mcp-tools.txt
+    python3 -I dev/mcp_client.py catalog  --url URL --md dev/mcp-catalog.md --json dev/mcp-catalog.json
 
 El token Bearer se lee de --token o de la variable de entorno MCP_TOKEN.
 Termina con código 0 si todo va bien y 1 si hay cualquier error.
@@ -221,7 +222,217 @@ def cmd_contract(session, args):
     print(f"✓ Las {len(required)} tools de {args.tools_file} existen en {session.url}")
 
 
-COMMANDS = {"ping": cmd_ping, "tools": cmd_tools, "contract": cmd_contract}
+def cmd_catalog(session, args):
+    """Vuelca el catálogo completo de tools: JSON crudo y referencia en Markdown."""
+    init = session.initialize()
+    tools = sorted(session.list_tools(), key=lambda t: t["name"])
+    try:
+        used = set(_read_tools_file(args.tools_file))
+    except OSError:
+        used = set()
+    server = init.get("serverInfo", {})
+    catalog = {
+        "url": session.url,
+        "server": {"name": server.get("name"), "version": server.get("version")},
+        "protocolVersion": session.protocol_version,
+        "instructions": init.get("instructions"),
+        "tools": tools,
+    }
+    if args.json:
+        _write(args.json, json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
+        print(f"✓ {args.json}")
+    if args.md:
+        _write(args.md, _render_catalog(catalog, used, args.tools_file))
+        print(f"✓ {args.md}")
+    print(f"  {len(tools)} tools en {session.url}")
+
+
+def _write(path, text):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+# --- render Markdown del catálogo -------------------------------------------
+
+ANNOTATION_LABELS = {
+    "readOnlyHint": "solo lectura",
+    "destructiveHint": "destructiva",
+    "idempotentHint": "idempotente",
+    "openWorldHint": "mundo abierto",
+}
+
+
+def _group(name):
+    """Agrupa por prefijo: meta_insights → meta, google_ads_x → google_ads."""
+    for prefix in ("google_ads", "google_search_console", "search_console"):
+        if name.startswith(prefix + "_"):
+            return prefix
+    return name.split("_", 1)[0] if "_" in name else "otras"
+
+
+def _md_cell(text):
+    return " ".join(str(text).split()).replace("|", "\\|")
+
+
+def _schema_type(schema):
+    if not isinstance(schema, dict):
+        return "any"
+    if "$ref" in schema:
+        return schema["$ref"].rsplit("/", 1)[-1]
+    for key in ("anyOf", "oneOf"):
+        if key in schema:
+            return " \\| ".join(_schema_type(s) for s in schema[key])
+    t = schema.get("type", "object" if "properties" in schema else "any")
+    if isinstance(t, list):
+        return " \\| ".join(t)
+    if t == "array":
+        return f"array<{_schema_type(schema.get('items', {}))}>"
+    if schema.get("format"):
+        return f"{t} ({schema['format']})"
+    return t
+
+
+def _schema_notes(schema):
+    notes = []
+    if not isinstance(schema, dict):
+        return notes
+    variants = [schema] + [s for k in ("anyOf", "oneOf") for s in schema.get(k, []) if isinstance(s, dict)]
+    for s in variants:
+        if "enum" in s:
+            notes.append("valores: " + ", ".join(f"`{v}`" for v in s["enum"]))
+        if "const" in s:
+            notes.append(f"constante: `{s['const']}`")
+        for key, label in (("minimum", "mín"), ("maximum", "máx"), ("minLength", "long. mín"),
+                           ("maxLength", "long. máx"), ("minItems", "elem. mín"), ("maxItems", "elem. máx"),
+                           ("pattern", "patrón")):
+            if key in s:
+                notes.append(f"{label}: `{s[key]}`")
+        items = s.get("items")
+        if isinstance(items, dict) and "enum" in items:
+            notes.append("valores: " + ", ".join(f"`{v}`" for v in items["enum"]))
+    if "default" in schema:
+        notes.append(f"por defecto: `{json.dumps(schema['default'], ensure_ascii=False)}`")
+    return notes
+
+
+def _object_props(schema):
+    """Propiedades de un objeto, también si viene envuelto en anyOf/array."""
+    if not isinstance(schema, dict):
+        return None, set()
+    if schema.get("type") == "array":
+        return _object_props(schema.get("items"))
+    for key in ("anyOf", "oneOf"):
+        for s in schema.get(key, []):
+            props, req = _object_props(s)
+            if props:
+                return props, req
+    if "properties" in schema:
+        return schema["properties"], set(schema.get("required", []))
+    return None, set()
+
+
+def _resolve(schema, defs):
+    if isinstance(schema, dict) and "$ref" in schema:
+        name = schema["$ref"].rsplit("/", 1)[-1]
+        if name in defs:
+            merged = dict(defs[name])
+            merged.update({k: v for k, v in schema.items() if k != "$ref"})
+            return merged
+    return schema
+
+
+def _param_rows(schema, defs, prefix="", depth=0, seen=()):
+    props, required = _object_props(_resolve(schema, defs))
+    rows = []
+    for name, sub in (props or {}).items():
+        raw = sub
+        sub = _resolve(sub, defs)
+        full = f"{prefix}{name}"
+        desc = sub.get("description") or raw.get("description") or sub.get("title") or ""
+        notes = _schema_notes(sub)
+        cell = "<br>".join(p for p in (_md_cell(desc), "; ".join(notes)) if p)
+        rows.append(f"| `{full}` | {_schema_type(raw)} | {'sí' if name in required else 'no'} | {cell} |")
+        items = raw.get("items")
+        ref = raw.get("$ref") or (items.get("$ref") if isinstance(items, dict) else None)
+        if depth < 3 and (ref is None or ref not in seen):
+            child_prefix = f"{full}[]." if _schema_type(sub).startswith("array") else f"{full}."
+            rows.extend(_param_rows(sub, defs, child_prefix, depth + 1, seen + (ref,)))
+    return rows
+
+
+def _schema_section(title, schema):
+    if not isinstance(schema, dict) or not schema:
+        return []
+    defs = {**schema.get("$defs", {}), **schema.get("definitions", {})}
+    rows = _param_rows(schema, defs)
+    if not rows:
+        return [f"**{title}:** ninguno.", ""]
+    return [f"**{title}:**", "", "| Nombre | Tipo | Obligatorio | Descripción |",
+            "| --- | --- | --- | --- |", *rows, ""]
+
+
+def _render_tool(tool, used):
+    name = tool["name"]
+    lines = [f"### `{name}`", ""]
+    meta = []
+    title = tool.get("title") or (tool.get("annotations") or {}).get("title")
+    if title:
+        meta.append(f"**Título:** {title}")
+    hints = [label for key, label in ANNOTATION_LABELS.items() if (tool.get("annotations") or {}).get(key)]
+    if hints:
+        meta.append("**Anotaciones:** " + ", ".join(hints))
+    meta.append("**Usada por las skills:** " + ("sí" if name in used else "no"))
+    lines += ["  \n".join(meta), ""]
+    desc = (tool.get("description") or "").strip()
+    lines += [desc or "_Sin descripción._", ""]
+    lines += _schema_section("Parámetros", tool.get("inputSchema"))
+    if tool.get("outputSchema"):
+        lines += _schema_section("Salida estructurada", tool["outputSchema"])
+    return lines
+
+
+def _render_catalog(catalog, used, tools_file):
+    tools = catalog["tools"]
+    names = {t["name"] for t in tools}
+    server = catalog["server"]
+    groups = {}
+    for t in tools:
+        groups.setdefault(_group(t["name"]), []).append(t)
+
+    out = [
+        "# Referencia de tools del MCP de Trantor",
+        "",
+        "<!-- Generado con `make mcp-catalog`. No lo edites a mano: vuelve a generarlo. -->",
+        "",
+        f"- **Servidor:** {server.get('name') or '?'} {server.get('version') or ''}".rstrip(),
+        f"- **URL:** `{catalog['url']}`",
+        f"- **Protocolo MCP:** {catalog['protocolVersion']}",
+        f"- **Tools:** {len(tools)} ({len(names & used)} usadas por las skills, según `{tools_file}`)",
+        "- **JSON completo** (schemas sin resumir): `mcp-catalog.json`, junto a este archivo",
+        "",
+    ]
+    missing = sorted(used - names)
+    if missing:
+        out += ["> ⚠ Estas tools están en " f"`{tools_file}` pero el servidor no las expone: "
+                + ", ".join(f"`{n}`" for n in missing), ""]
+    if catalog.get("instructions"):
+        out += ["## Instrucciones del servidor", "", catalog["instructions"].strip(), ""]
+
+    out += ["## Índice", "", "| Tool | Grupo | Skills | Resumen |", "| --- | --- | --- | --- |"]
+    for t in tools:
+        out.append(f"| [`{t['name']}`](#{t['name'].lower()}) | {_group(t['name'])} | "
+                   f"{'✓' if t['name'] in used else ''} | {_md_cell(_first_line(t.get('description')))} |")
+    out.append("")
+
+    for group in sorted(groups):
+        out += [f"## {group}", ""]
+        for t in groups[group]:
+            out += _render_tool(t, used)
+    return "\n".join(out).rstrip() + "\n"
+
+
+COMMANDS = {"ping": cmd_ping, "tools": cmd_tools, "contract": cmd_contract, "catalog": cmd_catalog}
 
 
 def main(argv=None):
@@ -229,7 +440,9 @@ def main(argv=None):
     parser.add_argument("command", choices=sorted(COMMANDS))
     parser.add_argument("--url", required=True, help="URL del servidor MCP")
     parser.add_argument("--token", default=os.environ.get("MCP_TOKEN"), help="Token Bearer (por defecto, $MCP_TOKEN)")
-    parser.add_argument("--tools-file", default="dev/mcp-tools.txt", help="Lista de tools requeridas (contract)")
+    parser.add_argument("--tools-file", default="dev/mcp-tools.txt", help="Lista de tools requeridas (contract, catalog)")
+    parser.add_argument("--md", help="Ruta del Markdown de referencia (catalog)")
+    parser.add_argument("--json", help="Ruta del JSON crudo del catálogo (catalog)")
     args = parser.parse_args(argv)
 
     if not args.token:
