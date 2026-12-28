@@ -1,3 +1,4 @@
 trantor-marketing-*.zip
 builds/
 .DS_Store
+*.pyc
