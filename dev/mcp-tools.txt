@@ -5,19 +5,25 @@
 # Una tool por línea; lo que va tras `#` se ignora. Cada tool aparece una vez,
 # en el grupo de la primera skill que la usa.
 
-# onboarding: descubrimiento de cuentas y comprobación de datos
+# onboarding: descubrimiento de cuentas, comprobación de datos y reconexión
 meta_list_accounts          # también meta-rendimiento, meta-awareness, meta-creatividades
 instagram_list_accounts
 page_list
 ga4_list_properties
 google_ads_list_customers
-meta_insights               # también dashboard-marketing (datasets m_*, aw_*, cr_*)
-ga4_report                  # también dashboard-marketing (datasets ga_*)
+connect_source
+meta_insights               # también meta-rendimiento, meta-awareness, meta-creatividades
+ga4_report                  # también ga4
 
-# dashboard-marketing: datasets del template
+# dashboard-marketing: dashboard del servidor
+marketing_dashboard
+
+# instagram
 instagram_insights
 instagram_media
 instagram_profile
+
+# facebook
 page_info
 page_insights
 page_posts

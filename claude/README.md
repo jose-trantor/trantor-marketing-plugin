@@ -1,31 +1,30 @@
 # Trantor Marketing
 
-Crea con Claude un dashboard de marketing en vivo a partir de tus cuentas de Meta Ads, Instagram, Facebook y Google Analytics 4, sin conocimientos técnicos. Puedes empezar con una sola pestaña y añadir las demás cuando quieras, dentro de la misma conversación.
+Abre con Claude el dashboard de marketing de Trantor con tus cuentas de Meta Ads, Instagram, Facebook y Google Analytics 4, o pide un análisis en texto de cada área, sin conocimientos técnicos.
 
 ## Cómo se usa
 
 1. Instala el plugin y escribe «quiero empezar con Trantor». Claude te guía: crear la cuenta en Trantor si no la tienes, conectar el conector desde la pestaña **Connectors** y habilitar tus fuentes de datos.
-2. Pide a Claude: «crea mi dashboard de marketing». El orchestrator te pregunta qué pestaña quieres instalar primero.
-3. Claude te hace preguntas de opciones solo para esa área (cuentas publicitarias, campañas, página, Instagram o web según lo que elijas) y crea las pestañas correspondientes.
-4. Añade más pestañas en la misma conversación cuando quieras: «añade Instagram a mi dashboard». A partir de 2 fuentes distintas, se activa también la pestaña **Resumen** con la visión global.
-5. Cuando quieras, pide «actualiza las lecturas del dashboard» y Claude escribirá sus conclusiones en cada pestaña.
+2. Pide el dashboard: «enséñame mi dashboard de marketing». Claude abre el panel de Trantor con 8 pestañas (Resumen, Meta · Rendimiento, Meta · Awareness, Meta · Creatividades, Instagram, Facebook, Web y Fuentes y método). Si tienes varias cuentas de un tipo, te pregunta cuál usar. Puedes cambiar las cuentas y el periodo dentro del panel, y pedirle a Claude la lectura de cada pestaña.
+3. O pide un análisis de un área: «¿cómo van mis campañas de Meta?», «¿qué publicaciones de Instagram funcionaron mejor?», «¿qué tal mi web este mes?». Claude responde en el chat comparando con el periodo anterior, con conclusiones y qué hacer.
+4. Si no ves el panel, díselo a Claude y te lo resume en texto.
 
-## Pestañas disponibles
+## Skills
 
-| Skill | Pestañas instaladas |
-|-------|---------------------|
-| **meta-ads** | Meta · Rendimiento (impresiones, clics, coste, ROAS) · Awareness (alcance, frecuencia, CPM) · Creatividades (rendimiento por creatividad) |
-| **instagram** | Instagram (publicaciones, alcance, seguidores) |
-| **facebook** | Facebook (publicaciones, alcance, página) |
-| **ga4** | Web · GA4 (sesiones, canales, eventos, conversiones) |
-| **resumen** | Resumen (embudo global; se activa automáticamente con 2+ áreas) |
+| Skill | Qué hace |
+| --- | --- |
+| **dashboard-marketing** | Abre el dashboard de marketing del servidor de Trantor y resuelve qué cuentas usar |
+| **meta-rendimiento** | Analiza el rendimiento de las campañas de Meta (inversión, resultados, coste por resultado, ROAS) |
+| **meta-awareness** | Analiza el alcance, la frecuencia y los vídeos de las campañas de reconocimiento de Meta |
+| **meta-creatividades** | Analiza qué anuncios, formatos y textos de Meta funcionan |
+| **instagram** | Analiza la cuenta de Instagram (alcance, interacciones, mejores publicaciones) |
+| **facebook** | Analiza la página de Facebook (visualizaciones pagadas y orgánicas, publicaciones, seguidores) |
+| **ga4** | Analiza la web con Google Analytics 4 (canales, embudo, ventas y problemas de medición) |
+| **onboarding** | Verifica la conexión, guía la selección de cuentas, reconecta fuentes y explica los errores de acceso |
 
-Cada pestaña compara el periodo elegido con el anterior, muestra alertas por prioridad y señala qué funciona y qué no.
+Cada análisis compara por defecto los últimos 15 días con los 15 anteriores y procura hacer las mínimas consultas, porque cada una puede gastar créditos de Trantor.
 
-## Skills de soporte
-
-- **orchestrator** — punto de entrada; gestiona el flujo incremental y delega en los skills de área.
-- **onboarding** — verifica la conexión y guía la selección de cuentas (soporta selección parcial por área).
+> **Dashboards anteriores:** desde la versión 1.0.0 el dashboard lo genera el servidor de Trantor y el plugin ya no crea ni actualiza dashboards en artifacts. Los que creaste con versiones anteriores siguen funcionando, pero los nuevos se abren con el panel de Trantor.
 
 ## Desarrollo
 
@@ -37,4 +36,4 @@ Para generar el zip del plugin, ejecuta `make claude-build` desde la raíz del r
 
 El plugin no ejecuta código local ni hace llamadas de red por su cuenta. Toda la comunicación con fuentes externas ocurre a través del conector MCP `trantor`, que actúa como intermediario con las cuentas que el usuario ha autorizado en la plataforma Trantor: métricas de Meta Ads, publicaciones de Instagram y Facebook, y datos de Google Analytics 4. El conector solo accede a las cuentas que el propio usuario conecta y autoriza.
 
-El plugin no almacena datos de marketing propios. El artifact del dashboard guarda únicamente su configuración (parámetros de consulta, cálculos y textos escritos por Claude) en un manifest dentro del store de Claude, y no transmite nada fuera de ese entorno.
+El plugin no almacena datos de marketing propios ni crea artifacts con ellos: el dashboard lo muestra el servidor de Trantor y los análisis se responden en la conversación.

@@ -1,6 +1,6 @@
 {
   "name": "trantor",
-  "description": "Plugin de marketing para Claude Code: crea dashboards en vivo con Meta Ads, Instagram, Facebook y Google Analytics 4.",
+  "description": "Plugin de marketing para Claude: abre el dashboard de Trantor y analiza Meta Ads, Instagram, Facebook y Google Analytics 4.",
   "owner": {
     "name": "Trantor",
     "url": "https://trantorai.ws"
@@ -9,7 +9,7 @@
     {
       "name": "trantor-marketing",
       "displayName": "Trantor Marketing",
-      "description": "Crea un dashboard de marketing en vivo con tus datos de Meta Ads, Instagram, Facebook y Google Analytics 4, con alertas priorizadas, comparativa con el periodo anterior y lecturas escritas por Claude.",
+      "description": "Abre el dashboard de marketing de Trantor con tus datos de Meta Ads, Instagram, Facebook y Google Analytics 4, y analiza cada área en el chat comparando con el periodo anterior, con conclusiones y qué hacer.",
       "source": "./claude"
     }
   ]

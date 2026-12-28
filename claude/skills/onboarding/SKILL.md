@@ -1,6 +1,6 @@
 ---
 name: onboarding
-description: Deja lista la conexión con Trantor y guía al usuario, con preguntas de opciones, para elegir qué cuentas publicitarias, campañas, páginas, Instagram y webs (GA4) quiere analizar. Úsala cuando el usuario empiece a usar Trantor, pida que le guíes para conectar sus cuentas, diga que no le funciona, que no tiene cuenta o que no ve sus datos, y siempre antes de crear un dashboard, un documento o un informe con datos de Trantor.
+description: Deja lista la conexión con Trantor, guía al usuario para elegir qué cuentas publicitarias, campañas, páginas, Instagram y webs (GA4) quiere analizar, reconecta fuentes caducadas y explica los errores de acceso a Trantor (cuenta no activa, plan o créditos). Úsala cuando el usuario empiece a usar Trantor, pida que le guíes para conectar sus cuentas, diga que no le funciona, que no tiene cuenta o que no ve sus datos, cuando una tool de Trantor devuelva un error de conexión o de acceso, y antes de abrir el dashboard o analizar un área.
 ---
 
 # Onboarding de Trantor
@@ -8,16 +8,22 @@ description: Deja lista la conexión con Trantor y guía al usuario, con pregunt
 El onboarding tiene dos partes:
 
 1. **Conexión** (pasos 1 a 3): comprueba que el usuario tiene cuenta en Trantor, el conector habilitado y alguna fuente conectada. Para en el primer paso que falle y dile exactamente qué hacer.
-2. **Selección** (paso 4): el usuario elige, con preguntas de opciones, qué marca y qué cuentas, campañas, página, Instagram y web quiere analizar. **Haz siempre esta parte**, también cuando todo está ya conectado: es lo que convierte el onboarding en una guía y no en un informe de estado.
+2. **Selección** (paso 4): el usuario elige, con preguntas de opciones, qué marca y qué cuentas, campañas, página, Instagram y web quiere analizar. Haz esta parte cuando la pida una skill de análisis (con su `scope`) o cuando el usuario empiece a usar Trantor sin una tarea concreta: es lo que convierte el onboarding en una guía y no en un informe de estado.
 
 Cuando acabe, vuelve a la tarea que te pidió o pregúntale qué quiere hacer con su selección (paso 5).
 
+## Antes de abrir el dashboard
+
+Si el onboarding se ejecuta porque el usuario quiere ver el dashboard, **haz solo la conexión** (pasos 1 y 2) y pasa a la skill **dashboard-marketing** sin preguntar por marca ni cuentas: el dashboard elige sus propias cuentas con las fuentes pendientes que devuelve `marketing_dashboard`. No hagas tampoco las llamadas del paso 3: la respuesta de `marketing_dashboard` ya dice qué fuentes están conectadas. Si todas vienen sin conectar, da el mensaje del paso 3.
+
+Si en la conversación ya hay cuentas elegidas, el dashboard las usa.
+
 ## Selección parcial por área (scope)
 
-Cuando un skill de área invoca el onboarding con un parámetro `scope`, el onboarding **solo pregunta por las cuentas de ese área** y omite el resto de preguntas del paso 4:
+Cuando una skill de análisis invoca el onboarding con un parámetro `scope`, el onboarding **solo pregunta por las cuentas de ese área** y omite el resto de preguntas del paso 4:
 
 | scope | Pregunta solo por |
-|-------|-------------------|
+| --- | --- |
 | `meta_ads` | Cuentas publicitarias y campañas de Meta |
 | `instagram` | Cuenta de Instagram |
 | `facebook` | Página de Facebook |
@@ -45,17 +51,16 @@ Pregunta con la herramienta de preguntas de opciones (AskUserQuestion), no en te
 
 ## Paso 1. El conector está habilitado
 
-Busca entre tus herramientas las de Trantor: `meta_list_accounts`, `instagram_list_accounts`, `page_list`, `ga4_list_properties`, `meta_insights` y `ga4_report` (en versiones anteriores del conector, `list_accounts`). Si aparecen como diferidas, cárgalas todas en una sola búsqueda.
+Busca entre tus herramientas las de Trantor: `marketing_dashboard`, `connect_source`, `meta_list_accounts`, `instagram_list_accounts`, `page_list`, `ga4_list_properties`, `meta_insights`, `instagram_insights`, `instagram_media`, `instagram_profile`, `page_insights`, `page_posts`, `page_info` y `ga4_report`. Si aparecen como diferidas, cárgalas todas en una sola búsqueda.
 
 - **Si están**, el conector está habilitado: ve al paso 3.
 - **Si no están**, ve al paso 2.
 
 Si tienes una herramienta que lista los conectores del usuario, úsala para afinar el mensaje:
+
 - **Instalado y conectado, pero no disponible en este chat:** dile que lo active para esta conversación desde el menú de conectores del chat y que vuelva a escribir.
 - **Instalado sin conectar:** ve al paso 2, apartado "con cuenta".
 - **No instalado:** ve al paso 2.
-
-Anota el **nombre del conector** tal como aparece en sus herramientas (la parte entre `mcp__` y el segundo `__`, con los guiones bajos como espacios: `Trantor_staging` → "Trantor staging"). Las tareas que crean dashboards lo necesitan.
 
 ## Paso 2. Cuenta y conexión
 
@@ -83,9 +88,11 @@ Cuando diga que ha terminado, vuelve al paso 1. Si las herramientas siguen sin a
 
 ## Paso 3. Hay fuentes conectadas
 
-Llama a la vez a `meta_list_accounts` (cuentas publicitarias), `instagram_list_accounts`, `page_list` (páginas de Facebook) y `ga4_list_properties`; si existe `google_ads_list_customers`, llámala también. Con el conector antiguo, `list_accounts` lo da todo en una llamada.
+Llama a la vez a `meta_list_accounts` (cuentas publicitarias), `instagram_list_accounts`, `page_list` (páginas de Facebook) y `ga4_list_properties`; si existe `google_ads_list_customers`, llámala también. Con un `scope`, llama solo a la de ese área (`meta_ads` → `meta_list_accounts`, `instagram` → `instagram_list_accounts`, `facebook` → `page_list`, `ga4` → `ga4_list_properties`). Si ya las llamaste en esta conversación, usa esos resultados.
 
 - **Si alguna devuelve cuentas**, ve al paso 4. No hagas aún un resumen largo de todo lo que tiene: el paso 4 se lo enseña en las preguntas.
+- **Si alguna da un error de acceso a Trantor** (cuenta no activa, plan o créditos), sigue el apartado "Errores de acceso a Trantor" y para.
+- **Si la del área que se necesita está vacía o da un error de conexión**, sigue el apartado "Reconexión de fuentes" para esa fuente.
 - **Si todo está vacío, o da un error de permisos o de token:**
   > La conexión con Trantor funciona, pero todavía no has conectado ninguna fuente de datos. Entra en https://staging.trantorai.ws/connectors/ y habilita al menos uno de estos conectores:
   > - **Meta for Claude** (anuncios de Meta, página de Facebook e Instagram)
@@ -128,15 +135,17 @@ Haz una sola llamada con una pregunta por tipo de fuente, en este orden y con un
 4. **Web** — «¿Qué web de Google Analytics?» (una). En la descripción, las visitas de 30 días. Ordena por similitud de nombre con la marca elegida.
 
 Para cada tipo:
+
 - Si solo hay una opción razonable en total, no la preguntes: úsala y nómbrala en el texto de antes de la llamada ("Uso la página Mi Marca, que es la única").
 - Si no hay ninguna, no la preguntes y apunta la fuente como pendiente (paso 4.6).
 - Si hay más de 4 opciones de un tipo, reparte ese tipo en varias preguntas como dice "Cómo preguntar". Si así no caben los cuatro tipos en una llamada, haz una segunda llamada con los que falten.
 
 ### 4.4 Campañas
 
-Si eligió alguna cuenta publicitaria con gasto, pregunta **«¿Analizamos todas las campañas o solo algunas?»** (una respuesta): "Todas las campañas (Recomendada)" — "Cada vez que abras el dashboard entrarán también las nuevas" / "Elegir campañas" — "Solo las que marques ahora".
+Si eligió alguna cuenta publicitaria con gasto, pregunta **«¿Analizamos todas las campañas o solo algunas?»** (una respuesta): "Todas las campañas (Recomendada)" — "En cada análisis entrarán también las nuevas" / "Elegir campañas" — "Solo las que marques ahora".
 
 Si quiere elegir:
+
 1. Llama a `meta_insights` con las cuentas elegidas, `level: "campaign"`, `fields: ["account_name", "campaign_id", "campaign_name", "objective", "spend"]`, `time_increment: "all_days"` y los últimos 30 días.
 2. Ordénalas por inversión y enséñalas con `multiSelect: true`, en preguntas "Campañas (1/n)" de hasta 4 opciones, hasta 4 preguntas por llamada. Descripción: "€540 en 30 días · Mensajes". Si hay más de 16, enseña las 16 con más gasto y dile que puede escribir el nombre de cualquier otra.
 3. Guarda los `campaign_id` elegidos. Si no marca ninguna, usa todas.
@@ -146,7 +155,8 @@ Las campañas sin gasto en 30 días no aparecen: avísale en una línea si su no
 ### 4.5 Comprobar y avisar
 
 Antes de cerrar, avisa en una línea de cada elección que va a salir vacía y ofrece cambiarla, con una pregunta de opciones ("Cambiar la cuenta" / "Seguir así"):
-- Cuenta publicitaria sin gasto en 30 días: "Trantor MKT no ha tenido anuncios en los últimos 30 días: las pestañas de Meta saldrán vacías".
+
+- Cuenta publicitaria sin gasto en 30 días: "Trantor MKT no ha tenido anuncios en los últimos 30 días: el análisis de Meta saldrá vacío".
 - Web con menos de 50 visitas en 30 días.
 
 ### 4.6 Resumen de la selección
@@ -160,15 +170,49 @@ Cierra con un resumen corto en texto, con nombres:
 > - Web: mimarca.com
 > - Sin conectar: Google Ads, Search Console
 
-Mantén esta selección durante la conversación (con nombres e identificadores, la moneda y la zona horaria de la primera cuenta publicitaria, y el nombre del conector) para que las demás tareas del plugin la usen sin volver a preguntar. Si el usuario quiere cambiarla más tarde, repite solo la pregunta de lo que cambia.
+Mantén esta selección durante la conversación (con nombres e identificadores, la moneda y la zona horaria de la primera cuenta publicitaria) para que las demás tareas del plugin la usen sin volver a preguntar: el dashboard (que recibe estas cuentas) y las skills de análisis. Si el usuario quiere cambiarla más tarde, repite solo la pregunta de lo que cambia.
 
-Para una fuente que no tiene, dale el camino en una línea: habilitarla en https://staging.trantorai.ws/connectors/ y escribir "listo", o seguir sin ella sabiendo qué parte quedará vacía.
+Para una fuente que no tiene, dale el enlace para conectarla (apartado "Reconexión de fuentes") o dile que puede seguir sin ella sabiendo qué parte quedará vacía.
 
 ## Paso 5. Siguiente paso
 
-- Si el onboarding empezó porque pidió otra tarea (por ejemplo, un dashboard), sigue con ella usando la selección.
-- Si no, pregunta **«¿Qué hacemos con esta selección?»**: "Crear un dashboard en vivo (Recomendada)" / "Ver un resumen rápido del último mes" / "Nada por ahora".
+- Si el onboarding empezó porque pidió otra tarea (abrir el dashboard o analizar un área), sigue con ella usando la selección.
+- Si no, pregunta **«¿Qué hacemos con esta selección?»**: "Abrir el dashboard (Recomendada)" — "Panel con todas tus fuentes y el periodo anterior" / "Analizar un área" — "Meta, Instagram, Facebook o tu web, explicado en el chat" / "Nada por ahora".
+  - **Abrir el dashboard:** sigue la skill **dashboard-marketing** con la selección.
+  - **Analizar un área:** pregunta cuál, con las áreas de su selección como opciones ("Campañas de Meta", "Instagram", "Facebook", "Web"), y sigue la skill de análisis correspondiente (**meta-rendimiento**, **instagram**, **facebook** o **ga4**).
 
-## Errores más adelante
+## Reconexión de fuentes
 
-Si en cualquier momento una herramienta de Trantor responde con un error de permisos, de token o de cuenta no conectada, vuelve al paso 3 para esa fuente. No reintentes la misma llamada.
+Cuando una fuente no esté conectada, o una tool de Trantor responda con un error de conexión, de permisos o de token de esa fuente (por ejemplo, "token expired", "permission", "not connected", "reconnect"):
+
+1. Llama a `connect_source` con el `connector_type` de esa fuente:
+
+   | Fuente | `connector_type` |
+   | --- | --- |
+   | Anuncios de Meta | `meta_ads` |
+   | Página de Facebook | `facebook_pages` |
+   | Instagram | `instagram_business_account` |
+   | Web (Google Analytics 4) | `google_analytics_4` |
+   | Google Ads | `google_ads` |
+   | Search Console | `google_search_console` |
+
+2. Dale el enlace en una línea y explícale que, cuando termine de autorizar, vuelva a pedir lo mismo:
+   > La conexión con tus anuncios de Meta ha caducado. Vuelve a autorizarla aquí: [Reconectar Meta](<enlace>). Cuando termines, pídeme de nuevo el análisis.
+
+No reintentes la llamada que falló hasta que el usuario diga que ha terminado. Si falla varias fuentes a la vez, haz una llamada a `connect_source` por fuente y da todos los enlaces en el mismo mensaje.
+
+## Errores de acceso a Trantor
+
+Estos errores no son de una fuente sino de la cuenta de Trantor del usuario: **no ofrezcas `connect_source` ni hables de reconectar**. Reconócelos por el texto del error, explica la causa en una frase sin jerga y dile qué hacer:
+
+| El error contiene | Qué decir |
+| --- | --- |
+| `MCP access denied: account status is` | "Tu cuenta de Trantor no está activa ahora mismo. Revísala en https://staging.trantorai.ws/ (suscripción o pago pendiente) y vuelve cuando esté activa." |
+| `Upgrade to a plan that includes MCP` (o `MCP access is not included in your current plan`) | "Tu plan de Trantor no incluye el uso desde el asistente (Claude o ChatGPT). Cambia a un plan que lo incluya en https://staging.trantorai.ws/ y vuelve a pedírmelo." |
+| `MCP access denied:` seguido de un motivo y `(balance=…)`, por ejemplo `insufficient_credits` | "Se han agotado tus créditos de Trantor. Recárgalos desde tu cuenta en https://staging.trantorai.ws/ y vuelve a pedírmelo." |
+
+Después, para: no reintentes la llamada ni pruebes otras tools, porque todas darán el mismo error (y, con créditos, cada intento cuenta).
+
+## Otros errores
+
+Si una tool de Trantor responde con otro error, no reintentes la misma llamada: dile al usuario en una línea qué no se ha podido consultar y sigue con el resto.
