@@ -1,12 +1,12 @@
 # Trantor Marketing
 
-Abre con Claude el dashboard de marketing de Trantor con tus cuentas de Meta Ads, Instagram, Facebook y Google Analytics 4, o pide un análisis en texto de cada área, sin conocimientos técnicos.
+Abre con Claude el dashboard de marketing de Trantor con tus cuentas de Meta Ads, Instagram, Facebook y Google Analytics 4, o pide un análisis en texto de cada área, también de Google Ads y Search Console, sin conocimientos técnicos.
 
 ## Cómo se usa
 
 1. Instala el plugin y escribe «quiero empezar con Trantor». Claude te guía: crear la cuenta en Trantor si no la tienes, conectar el conector desde la pestaña **Connectors** y habilitar tus fuentes de datos.
 2. Pide el dashboard: «enséñame mi dashboard de marketing». Claude abre el panel de Trantor con 8 pestañas (Resumen, Meta · Rendimiento, Meta · Awareness, Meta · Creatividades, Instagram, Facebook, Web y Fuentes y método). Si tienes varias cuentas de un tipo, te pregunta cuál usar. Puedes cambiar las cuentas y el periodo dentro del panel, y pedirle a Claude la lectura de cada pestaña.
-3. O pide un análisis de un área: «¿cómo van mis campañas de Meta?», «¿qué publicaciones de Instagram funcionaron mejor?», «¿qué tal mi web este mes?». Claude responde en el chat comparando con el periodo anterior, con conclusiones y qué hacer.
+3. O pide un análisis de un área: «¿cómo van mis campañas de Meta?», «¿qué publicaciones de Instagram funcionaron mejor?», «¿qué tal mi web este mes?», «¿en qué búsquedas gasto sin vender en Google Ads?», «¿por qué búsquedas me encuentran en Google?». Claude responde en el chat comparando con el periodo anterior, con conclusiones y qué hacer.
 4. Si no ves el panel, díselo a Claude y te lo resume en texto.
 
 ## Skills
@@ -20,9 +20,11 @@ Abre con Claude el dashboard de marketing de Trantor con tus cuentas de Meta Ads
 | **instagram** | Analiza la cuenta de Instagram (alcance, interacciones, mejores publicaciones) |
 | **facebook** | Analiza la página de Facebook (visualizaciones pagadas y orgánicas, publicaciones, seguidores) |
 | **ga4** | Analiza la web con Google Analytics 4 (canales, embudo, ventas y problemas de medición) |
+| **google-ads** | Analiza la cuenta de Google Ads (campañas, palabras clave, términos de búsqueda que gastan sin convertir) |
+| **search-console** | Analiza la búsqueda orgánica en Google (búsquedas, páginas, posiciones y oportunidades de SEO) |
 | **onboarding** | Verifica la conexión, guía la selección de cuentas, reconecta fuentes y explica los errores de acceso |
 
-Cada análisis compara por defecto los últimos 15 días con los 15 anteriores y procura hacer las mínimas consultas, porque cada una puede gastar créditos de Trantor.
+Cada análisis compara por defecto los últimos 15 días con los 15 anteriores (en Search Console, los 15 días que terminan hace 3, porque sus datos llegan con retraso) y procura hacer las mínimas consultas, porque cada una puede gastar créditos de Trantor.
 
 > **Dashboards anteriores:** desde la versión 1.0.0 el dashboard lo genera el servidor de Trantor y el plugin ya no crea ni actualiza dashboards en artifacts. Los que creaste con versiones anteriores siguen funcionando, pero los nuevos se abren con el panel de Trantor.
 
@@ -34,6 +36,6 @@ Para generar el zip del plugin, ejecuta `make claude-build` desde la raíz del r
 
 ## Datos
 
-El plugin no ejecuta código local ni hace llamadas de red por su cuenta. Toda la comunicación con fuentes externas ocurre a través del conector MCP `trantor`, que actúa como intermediario con las cuentas que el usuario ha autorizado en la plataforma Trantor: métricas de Meta Ads, publicaciones de Instagram y Facebook, y datos de Google Analytics 4. El conector solo accede a las cuentas que el propio usuario conecta y autoriza.
+El plugin no ejecuta código local ni hace llamadas de red por su cuenta. Toda la comunicación con fuentes externas ocurre a través del conector MCP `trantor`, que actúa como intermediario con las cuentas que el usuario ha autorizado en la plataforma Trantor: métricas de Meta Ads y Google Ads, publicaciones de Instagram y Facebook, datos de Google Analytics 4 y de Google Search Console. El conector solo accede a las cuentas que el propio usuario conecta y autoriza.
 
 El plugin no almacena datos de marketing propios ni crea artifacts con ellos: el dashboard lo muestra el servidor de Trantor y los análisis se responden en la conversación.

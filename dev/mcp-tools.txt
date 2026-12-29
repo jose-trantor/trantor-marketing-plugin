@@ -27,3 +27,12 @@ instagram_profile
 page_info
 page_insights
 page_posts
+
+# google-ads (google_ads_list_customers ya está en onboarding)
+google_ads_list_resources
+google_ads_describe_resource
+google_ads_search
+
+# search-console
+search_console_list_sites   # también onboarding
+search_console_query

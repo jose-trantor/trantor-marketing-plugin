@@ -9,7 +9,7 @@ Esta plataforma tiene su propia versión (en `plugin.json`), independiente de la
 ## Cómo se usa
 
 - Pide el dashboard («enséñame mi dashboard de marketing»): ChatGPT abre el panel de Trantor (**dashboard-marketing**). Si tienes varias cuentas de un tipo, te pregunta cuál usar con una lista numerada.
-- O pide un análisis de un área («¿cómo van mis campañas de Meta?», «¿qué tal mi web este mes?»): **meta-rendimiento**, **meta-awareness**, **meta-creatividades**, **instagram**, **facebook** o **ga4** responden en el chat comparando con el periodo anterior.
+- O pide un análisis de un área («¿cómo van mis campañas de Meta?», «¿qué tal mi web este mes?», «¿por qué búsquedas me encuentran en Google?»): **meta-rendimiento**, **meta-awareness**, **meta-creatividades**, **instagram**, **facebook**, **ga4**, **google-ads** o **search-console** responden en el chat comparando con el periodo anterior.
 - **onboarding** verifica la conexión, guía la selección de cuentas, reconecta fuentes y explica los errores de acceso.
 
 Las skills son las mismas que las de Claude; solo cambia la forma de preguntar (lista numerada en texto en lugar de preguntas de opciones).
