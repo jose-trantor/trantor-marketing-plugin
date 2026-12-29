@@ -1,6 +1,6 @@
 ---
 name: onboarding
-description: Deja lista la conexión con Trantor, guía al usuario para elegir qué cuentas publicitarias, campañas, páginas, Instagram y webs (GA4) quiere analizar, reconecta fuentes caducadas y explica los errores de acceso a Trantor (cuenta no activa, plan o créditos). Úsala cuando el usuario empiece a usar Trantor, pida que le guíes para conectar sus cuentas, diga que no le funciona, que no tiene cuenta o que no ve sus datos, cuando una tool de Trantor devuelva un error de conexión o de acceso, y antes de abrir el dashboard o analizar un área.
+description: Deja lista la conexión con Trantor, guía al usuario para elegir qué cuentas publicitarias, campañas, páginas, Instagram, webs (GA4), cuentas de Google Ads y propiedades de Search Console quiere analizar, reconecta fuentes caducadas y explica los errores de acceso a Trantor (cuenta no activa, plan o créditos). Úsala cuando el usuario empiece a usar Trantor, pida que le guíes para conectar sus cuentas, diga que no le funciona, que no tiene cuenta o que no ve sus datos, cuando una tool de Trantor devuelva un error de conexión o de acceso, y antes de abrir el dashboard o analizar un área.
 ---
 
 # Onboarding de Trantor
@@ -8,7 +8,7 @@ description: Deja lista la conexión con Trantor, guía al usuario para elegir q
 El onboarding tiene dos partes:
 
 1. **Conexión** (pasos 1 a 3): comprueba que el usuario tiene cuenta en Trantor, el conector habilitado y alguna fuente conectada. Para en el primer paso que falle y dile exactamente qué hacer.
-2. **Selección** (paso 4): el usuario elige, con preguntas de opciones, qué marca y qué cuentas, campañas, página, Instagram y web quiere analizar. Haz esta parte cuando la pida una skill de análisis (con su `scope`) o cuando el usuario empiece a usar Trantor sin una tarea concreta: es lo que convierte el onboarding en una guía y no en un informe de estado.
+2. **Selección** (paso 4): el usuario elige, con preguntas de opciones, qué marca y qué cuentas, campañas, página, Instagram, web, Google Ads y Search Console quiere analizar. Haz esta parte cuando la pida una skill de análisis (con su `scope`) o cuando el usuario empiece a usar Trantor sin una tarea concreta: es lo que convierte el onboarding en una guía y no en un informe de estado.
 
 Cuando acabe, vuelve a la tarea que te pidió o pregúntale qué quiere hacer con su selección (paso 5).
 
@@ -28,6 +28,8 @@ Cuando una skill de análisis invoca el onboarding con un parámetro `scope`, el
 | `instagram` | Cuenta de Instagram |
 | `facebook` | Página de Facebook |
 | `ga4` | Propiedad de Google Analytics 4 |
+| `google_ads` | Cuenta de Google Ads |
+| `search_console` | Web en Search Console |
 
 Los pasos 1 a 3 (conexión) se ejecutan siempre independientemente del scope.
 
@@ -39,8 +41,8 @@ Habla con frases cortas y sin jerga: nada de "MCP", "herramientas", "OAuth", "ID
 
 Pregunta en texto, con una lista numerada de opciones, y pide que responda con los números:
 
-- Haz como mucho 4 preguntas por mensaje, cada una con su título en negrita ("**Marca**", "**Anuncios**", "**Campañas**", "**Página FB**", "**Instagram**", "**Web**") y sus opciones numeradas. Numera las opciones de forma continua en todo el mensaje para que pueda responder "1, 3 y 6".
-- Di en cada pregunta si puede elegir varias (cuentas publicitarias, campañas) o una sola (marca, página, Instagram, web).
+- Haz como mucho 4 preguntas por mensaje, cada una con su título en negrita ("**Marca**", "**Anuncios**", "**Campañas**", "**Página FB**", "**Instagram**", "**Web**", "**Google Ads**", "**Search**") y sus opciones numeradas. Numera las opciones de forma continua en todo el mensaje para que pueda responder "1, 3 y 6".
+- Di en cada pregunta si puede elegir varias (cuentas publicitarias, campañas) o una sola (marca, página, Instagram, web, Google Ads, Search Console).
 - Pon primero la opción que recomiendas, con "(Recomendada)" al final.
 - Tras cada opción, el dato que ayuda a elegir, en la misma línea: "€1.240 invertidos en 30 días", "Sin anuncios en 30 días", "3.200 visitas en 30 días".
 - **Muchas opciones de un mismo tipo:** ordénalas por relevancia (actividad en los últimos 30 días y luego nombre) y enseña como mucho 16; si hay más, deja fuera las que no tienen actividad y dile que puede escribir el nombre de cualquier otra.
@@ -49,7 +51,7 @@ Pregunta en texto, con una lista numerada de opciones, y pide que responda con l
 
 ## Paso 1. El conector está habilitado
 
-Busca entre tus herramientas las de Trantor: `marketing_dashboard`, `connect_source`, `meta_list_accounts`, `instagram_list_accounts`, `page_list`, `ga4_list_properties`, `meta_insights`, `instagram_insights`, `instagram_media`, `instagram_profile`, `page_insights`, `page_posts`, `page_info` y `ga4_report`. Si aparecen como diferidas, cárgalas todas en una sola búsqueda.
+Busca entre tus herramientas las de Trantor: `marketing_dashboard`, `connect_source`, `meta_list_accounts`, `instagram_list_accounts`, `page_list`, `ga4_list_properties`, `meta_insights`, `instagram_insights`, `instagram_media`, `instagram_profile`, `page_insights`, `page_posts`, `page_info`, `ga4_report`, `google_ads_list_customers`, `google_ads_search`, `search_console_list_sites` y `search_console_query`. Si aparecen como diferidas, cárgalas todas en una sola búsqueda.
 
 - **Si están**, el conector está habilitado: ve al paso 3.
 - **Si no están**, ve al paso 2.
@@ -86,7 +88,7 @@ Cuando diga que ha terminado, vuelve al paso 1. Si las herramientas siguen sin a
 
 ## Paso 3. Hay fuentes conectadas
 
-Llama a la vez a `meta_list_accounts` (cuentas publicitarias), `instagram_list_accounts`, `page_list` (páginas de Facebook) y `ga4_list_properties`; si existe `google_ads_list_customers`, llámala también. Con un `scope`, llama solo a la de ese área (`meta_ads` → `meta_list_accounts`, `instagram` → `instagram_list_accounts`, `facebook` → `page_list`, `ga4` → `ga4_list_properties`). Si ya las llamaste en esta conversación, usa esos resultados.
+Llama a la vez a `meta_list_accounts` (cuentas publicitarias), `instagram_list_accounts`, `page_list` (páginas de Facebook), `ga4_list_properties`, `google_ads_list_customers` y `search_console_list_sites`. Con un `scope`, llama solo a la de ese área (`meta_ads` → `meta_list_accounts`, `instagram` → `instagram_list_accounts`, `facebook` → `page_list`, `ga4` → `ga4_list_properties`, `google_ads` → `google_ads_list_customers`, `search_console` → `search_console_list_sites`). Si ya las llamaste en esta conversación, usa esos resultados.
 
 - **Si alguna devuelve cuentas**, ve al paso 4. No hagas aún un resumen largo de todo lo que tiene: el paso 4 se lo enseña en las preguntas.
 - **Si alguna da un error de acceso a Trantor** (cuenta no activa, plan o créditos), sigue el apartado "Errores de acceso a Trantor" y para.
@@ -99,6 +101,8 @@ Llama a la vez a `meta_list_accounts` (cuentas publicitarias), `instagram_list_a
   > - **Google Ads**
   >
   > Al habilitar Meta, marca todas las cuentas, páginas e Instagram que quieras analizar. Cuando termines, escribe "listo".
+
+  Search Console solo muestra las webs verificadas: si `search_console_list_sites` viene vacía con la conexión hecha, dile que verifique su web en https://search.google.com/search-console (Añadir propiedad → seguir los pasos de verificación) con la misma cuenta de Google que conectó en Trantor, y que vuelva cuando lo haya hecho.
 
   Cuando vuelva, repite esas llamadas.
 
@@ -125,12 +129,14 @@ Si el usuario ya nombró la marca en su mensaje, no preguntes: úsala.
 
 ### 4.3 Cuentas de esa marca
 
-Haz una sola llamada con una pregunta por tipo de fuente, en este orden y con un máximo de 4 preguntas:
+Pregunta por cada tipo de fuente en este orden, con un máximo de 4 preguntas por mensaje:
 
 1. **Anuncios** — «¿Qué cuentas publicitarias de Meta incluimos?» (varias). Primero las de la marca, recomendadas si tienen gasto; después otras con gasto, por si comparte cuenta con otra marca (por ejemplo, una cuenta de agencia).
 2. **Página FB** — «¿Qué página de Facebook?» (una). Ordena las opciones por similitud de nombre con las cuentas publicitarias ya elegidas: normaliza (minúsculas, sin tildes, sin sufijos legales) y pon primero la más parecida. Si hay empate, ordena por seguidores.
 3. **Instagram** — «¿Qué cuenta de Instagram?» (una). En la descripción, el @usuario. Ordena igual que las páginas: primero la cuenta cuyo `username` o `name` sea más similar al nombre de las cuentas publicitarias elegidas.
 4. **Web** — «¿Qué web de Google Analytics?» (una). En la descripción, las visitas de 30 días. Ordena por similitud de nombre con la marca elegida.
+5. **Google Ads** — «¿Qué cuenta de Google Ads?» (una). En la descripción, la moneda (`currency_code`): "Cuenta en EUR". Ordena por similitud de nombre con la marca elegida. Las cuentas de administrador (`is_manager`) no tienen métricas propias: si la lista trae también cuentas cliente, ofrece solo esas; si solo hay administradoras, sigue el apartado "Cuentas de administrador" de la skill **google-ads** para listar sus cuentas cliente y pregunta por ellas.
+6. **Search** — «¿Qué web de Search Console?» (una). Muestra el `name` de la propiedad (sin `sc-domain:`), nunca el `id`. Ordena por similitud de nombre con la marca elegida.
 
 Para cada tipo:
 
@@ -166,18 +172,19 @@ Cierra con un resumen corto en texto, con nombres:
 > - Página de Facebook: Mi Marca
 > - Instagram: @mimarca
 > - Web: mimarca.com
-> - Sin conectar: Google Ads, Search Console
+> - Google Ads: Mi Marca (EUR)
+> - Sin conectar: Search Console
 
-Mantén esta selección durante la conversación (con nombres e identificadores, la moneda y la zona horaria de la primera cuenta publicitaria) para que las demás tareas del plugin la usen sin volver a preguntar: el dashboard (que recibe estas cuentas) y las skills de análisis. Si el usuario quiere cambiarla más tarde, repite solo la pregunta de lo que cambia.
+Mantén esta selección durante la conversación (con nombres e identificadores, la moneda y la zona horaria de la primera cuenta publicitaria, y la moneda de la cuenta de Google Ads) para que las demás tareas del plugin la usen sin volver a preguntar: el dashboard (que recibe estas cuentas) y las skills de análisis. Si el usuario quiere cambiarla más tarde, repite solo la pregunta de lo que cambia.
 
 Para una fuente que no tiene, dale el enlace para conectarla (apartado "Reconexión de fuentes") o dile que puede seguir sin ella sabiendo qué parte quedará vacía.
 
 ## Paso 5. Siguiente paso
 
 - Si el onboarding empezó porque pidió otra tarea (abrir el dashboard o analizar un área), sigue con ella usando la selección.
-- Si no, pregunta **«¿Qué hacemos con esta selección?»**: "Abrir el dashboard (Recomendada)" — "Panel con todas tus fuentes y el periodo anterior" / "Analizar un área" — "Meta, Instagram, Facebook o tu web, explicado en el chat" / "Nada por ahora".
+- Si no, pregunta **«¿Qué hacemos con esta selección?»**: "Abrir el dashboard (Recomendada)" — "Panel con todas tus fuentes y el periodo anterior" / "Analizar un área" — "Meta, Instagram, Facebook, tu web, Google Ads o Search Console, explicado en el chat" / "Nada por ahora".
   - **Abrir el dashboard:** sigue la skill **dashboard-marketing** con la selección.
-  - **Analizar un área:** pregunta cuál, con las áreas de su selección como opciones ("Campañas de Meta", "Instagram", "Facebook", "Web"), y sigue la skill de análisis correspondiente (**meta-rendimiento**, **instagram**, **facebook** o **ga4**).
+  - **Analizar un área:** pregunta cuál, con las áreas de su selección como opciones ("Campañas de Meta", "Instagram", "Facebook", "Web", "Google Ads", "Search Console"; si son más de 4, en dos preguntas), y sigue la skill de análisis correspondiente (**meta-rendimiento**, **instagram**, **facebook**, **ga4**, **google-ads** o **search-console**).
 
 ## Reconexión de fuentes
 

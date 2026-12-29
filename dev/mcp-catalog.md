@@ -5,24 +5,24 @@
 - **Servidor:** Trantor MCP Server 3.0.0
 - **URL:** `http://localhost:8001/mcp`
 - **Protocolo MCP:** 2025-06-18
-- **Tools:** 34 (13 usadas por las skills, según `dev/mcp-tools.txt`)
+- **Tools:** 34 (20 usadas por las skills, según `dev/mcp-tools.txt`)
 - **JSON completo** (schemas sin resumir): `mcp-catalog.json`, junto a este archivo
 
 ## Índice
 
 | Tool | Grupo | Skills | Resumen |
 | --- | --- | --- | --- |
-| [`connect_source`](#connect_source) | connect |  | Get the OAuth authorization URL to connect or reconnect a data source. |
+| [`connect_source`](#connect_source) | connect | ✓ | Get the OAuth authorization URL to connect or reconnect a data source. |
 | [`dashboard_facebook_data`](#dashboard_facebook_data) | dashboard |  | Loads the Facebook section of the marketing dashboard for one Facebook Page. Daily datasets of periods over 28 days are fetched in 28-day windows, each with its is_from_ads breakdown call, returned in calls. Internal data tool of the marketing dashboard interface; call marketing_dashboard instead. date_from and date_to are the current period (at most 180 days); the previous period and the 7/30-day windows are derived from them. Returns {datasets: {id: {answer, calls?} \| {error}}}. |
 | [`dashboard_ga4_data`](#dashboard_ga4_data) | dashboard |  | Loads the Web (Google Analytics 4) section of the marketing dashboard for one GA4 property. Internal data tool of the marketing dashboard interface; call marketing_dashboard instead. date_from and date_to are the current period (at most 180 days); the previous period and the 7/30-day windows are derived from them. Returns {datasets: {id: {answer, calls?} \| {error}}}. |
 | [`dashboard_instagram_data`](#dashboard_instagram_data) | dashboard |  | Loads the Instagram section of the marketing dashboard for one Instagram Business account. Daily datasets of periods over 28 days are fetched in 28-day windows, each with its follow_type breakdown call, returned in calls. Internal data tool of the marketing dashboard interface; call marketing_dashboard instead. date_from and date_to are the current period (at most 180 days); the previous period and the 7/30-day windows are derived from them. Returns {datasets: {id: {answer, calls?} \| {error}}}. |
 | [`dashboard_meta_ads_data`](#dashboard_meta_ads_data) | dashboard |  | Loads the Meta Ads sections (Performance, Awareness, Creatives) of the marketing dashboard for one or more ad accounts (ids with or without act_). Internal data tool of the marketing dashboard interface; call marketing_dashboard instead. date_from and date_to are the current period (at most 180 days); the previous period and the 7/30-day windows are derived from them. Returns {datasets: {id: {answer, calls?} \| {error}}}. |
 | [`ga4_list_properties`](#ga4_list_properties) | ga4 | ✓ | List the Google Analytics 4 properties the user can access. |
 | [`ga4_report`](#ga4_report) | ga4 | ✓ | Run a Google Analytics 4 standard report: metrics broken down by |
-| [`google_ads_describe_resource`](#google_ads_describe_resource) | google_ads |  | Describe one GAQL resource before querying it with google_ads_search. |
+| [`google_ads_describe_resource`](#google_ads_describe_resource) | google_ads | ✓ | Describe one GAQL resource before querying it with google_ads_search. |
 | [`google_ads_list_customers`](#google_ads_list_customers) | google_ads | ✓ | List the Google Ads customer accounts the user can access. |
-| [`google_ads_list_resources`](#google_ads_list_resources) | google_ads |  | List the GAQL resources that can be used as `resource` (the FROM clause) |
-| [`google_ads_search`](#google_ads_search) | google_ads |  | Run a Google Ads GAQL query (SELECT fields FROM resource WHERE conditions |
+| [`google_ads_list_resources`](#google_ads_list_resources) | google_ads | ✓ | List the GAQL resources that can be used as `resource` (the FROM clause) |
+| [`google_ads_search`](#google_ads_search) | google_ads | ✓ | Run a Google Ads GAQL query (SELECT fields FROM resource WHERE conditions |
 | [`instagram_insights`](#instagram_insights) | instagram | ✓ | Get organic insights of an Instagram Business account for a date range. |
 | [`instagram_list_accounts`](#instagram_list_accounts) | instagram | ✓ | List the Instagram Business accounts the user can access. |
 | [`instagram_media`](#instagram_media) | instagram | ✓ | List the posts or stories an Instagram Business account published in a date range, |
@@ -30,7 +30,7 @@
 | [`live_dashboard`](#live_dashboard) | live |  | Open the user's live dashboard: a single, persistent dashboard per user that is built and changed from the chat with `update_dashboard`, and shown as an interactive panel where the client supports it. Use it when the user wants to see their dashboard, or before changing it to know its current components. The first time, it is created with default components for each connected source that has a single account (Meta Ads, Google Analytics 4, Instagram, Facebook Page). |
 | [`live_dashboard_data`](#live_dashboard_data) | live |  | Internal data tool of the live dashboard interface; call live_dashboard instead. Runs the queries of the stored dashboard (all components, or component_ids) with its period and returns {version, dates, components: {id: {rows, columns, cut, warnings, previous?} \| {error}}}. version is the one the interface shows; the result always uses the stored version. |
 | [`live_dashboard_version`](#live_dashboard_version) | live |  | Internal tool of the live dashboard interface: returns {version} of the stored dashboard (0 if there is none) without running queries. |
-| [`marketing_dashboard`](#marketing_dashboard) | marketing |  | Open the interactive marketing dashboard (Meta Ads, Instagram, Facebook Page and Google Analytics 4) with 8 tabs: Summary, Meta · Performance, Meta · Awareness, Meta · Creatives, Instagram, Facebook, Web and Sources & method. Each tab compares the period with the previous one of the same length, with prioritized alerts, best and worst items and charts. Use it when the user asks for a marketing dashboard, report or panel of their ads, Instagram, Facebook Page or website. |
+| [`marketing_dashboard`](#marketing_dashboard) | marketing | ✓ | Open the interactive marketing dashboard (Meta Ads, Instagram, Facebook Page and Google Analytics 4) with 8 tabs: Summary, Meta · Performance, Meta · Awareness, Meta · Creatives, Instagram, Facebook, Web and Sources & method. Each tab compares the period with the previous one of the same length, with prioritized alerts, best and worst items and charts. Use it when the user asks for a marketing dashboard, report or panel of their ads, Instagram, Facebook Page or website. |
 | [`meta_ads_by_account`](#meta_ads_by_account) | meta |  | List the ads of a Meta Ads ad account. |
 | [`meta_ads_by_adset`](#meta_ads_by_adset) | meta |  | List the ads of a Meta Ads ad set. |
 | [`meta_ads_by_campaign`](#meta_ads_by_campaign) | meta |  | List the ads of a Meta Ads campaign. |
@@ -43,8 +43,8 @@
 | [`page_insights`](#page_insights) | page | ✓ | Get organic insights of a Facebook Page for a date range. |
 | [`page_list`](#page_list) | page | ✓ | List the Facebook pages the user manages. |
 | [`page_posts`](#page_posts) | page | ✓ | List the posts a Facebook Page published in a date range, optionally with |
-| [`search_console_list_sites`](#search_console_list_sites) | search_console |  | List the Google Search Console properties the user has verified access to. |
-| [`search_console_query`](#search_console_query) | search_console |  | Query Google Search Console organic search performance for a property: |
+| [`search_console_list_sites`](#search_console_list_sites) | search_console | ✓ | List the Google Search Console properties the user has verified access to. |
+| [`search_console_query`](#search_console_query) | search_console | ✓ | Query Google Search Console organic search performance for a property: |
 | [`update_dashboard`](#update_dashboard) | update |  | Change the user's live dashboard (the one `live_dashboard` opens). Send 1 to 10 operations; they are applied in order and atomically (if one fails nothing is saved and the error names it), and the new version is shown to the user. Pass base_version only to apply the change if the dashboard is still at that version; without it the change applies to the latest version. |
 
 ## connect
@@ -52,7 +52,7 @@
 ### `connect_source`
 
 **Título:** Connect data source  
-**Usada por las skills:** no
+**Usada por las skills:** sí
 
 Get the OAuth authorization URL to connect or reconnect a data source.
 
@@ -230,7 +230,7 @@ Example (sessions and users by channel, last 30 days):
 
 **Título:** Google Ads GAQL resource description  
 **Anotaciones:** solo lectura  
-**Usada por las skills:** no
+**Usada por las skills:** sí
 
 Describe one GAQL resource before querying it with google_ads_search.
 
@@ -277,7 +277,7 @@ Returns an empty list if the user has no accessible customers.
 
 **Título:** Google Ads GAQL resources  
 **Anotaciones:** solo lectura  
-**Usada por las skills:** no
+**Usada por las skills:** sí
 
 List the GAQL resources that can be used as `resource` (the FROM clause)
 in google_ads_search.
@@ -295,7 +295,7 @@ connection.
 
 **Título:** Google Ads GAQL query  
 **Anotaciones:** solo lectura  
-**Usada por las skills:** no
+**Usada por las skills:** sí
 
 Run a Google Ads GAQL query (SELECT fields FROM resource WHERE conditions
 ORDER BY orderings LIMIT limit) and return one flat dict per row, keyed by
@@ -565,7 +565,7 @@ Internal tool of the live dashboard interface: returns {version} of the stored d
 
 **Título:** Marketing dashboard  
 **Anotaciones:** solo lectura  
-**Usada por las skills:** no
+**Usada por las skills:** sí
 
 Open the interactive marketing dashboard (Meta Ads, Instagram, Facebook Page and Google Analytics 4) with 8 tabs: Summary, Meta · Performance, Meta · Awareness, Meta · Creatives, Instagram, Facebook, Web and Sources & method. Each tab compares the period with the previous one of the same length, with prioritized alerts, best and worst items and charts. Use it when the user asks for a marketing dashboard, report or panel of their ads, Instagram, Facebook Page or website.
 
@@ -1070,7 +1070,7 @@ Returns:
 
 **Título:** Search Console sites  
 **Anotaciones:** solo lectura  
-**Usada por las skills:** no
+**Usada por las skills:** sí
 
 List the Google Search Console properties the user has verified access to.
 
@@ -1094,7 +1094,7 @@ Returns an empty list if the user has no verified properties.
 
 **Título:** Search Console query  
 **Anotaciones:** solo lectura  
-**Usada por las skills:** no
+**Usada por las skills:** sí
 
 Query Google Search Console organic search performance for a property:
 clicks, impressions, CTR and average position, optionally grouped by
