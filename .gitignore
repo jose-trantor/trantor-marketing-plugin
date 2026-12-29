@@ -4,3 +4,5 @@ builds/
 *.pyc
 *.pyc
 .env
+.doc/*
+.agents/*

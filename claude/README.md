@@ -7,13 +7,15 @@ Abre con Claude el dashboard de marketing de Trantor con tus cuentas de Meta Ads
 1. Instala el plugin y escribe «quiero empezar con Trantor». Claude te guía: crear la cuenta en Trantor si no la tienes, conectar el conector desde la pestaña **Connectors** y habilitar tus fuentes de datos.
 2. Pide el dashboard: «enséñame mi dashboard de marketing». Claude abre el panel de Trantor con 8 pestañas (Resumen, Meta · Rendimiento, Meta · Awareness, Meta · Creatividades, Instagram, Facebook, Web y Fuentes y método). Si tienes varias cuentas de un tipo, te pregunta cuál usar. Puedes cambiar las cuentas y el periodo dentro del panel, y pedirle a Claude la lectura de cada pestaña.
 3. O pide un análisis de un área: «¿cómo van mis campañas de Meta?», «¿qué publicaciones de Instagram funcionaron mejor?», «¿qué tal mi web este mes?», «¿en qué búsquedas gasto sin vender en Google Ads?», «¿por qué búsquedas me encuentran en Google?». Claude responde en el chat comparando con el periodo anterior, con conclusiones y qué hacer.
-4. Si no ves el panel, díselo a Claude y te lo resume en texto.
+4. O construye tu propio panel desde el chat: «enséñame mi panel», «añade a mi panel el gasto diario de Meta», «pon las sesiones por canal en barras». Trantor lo guarda y lo encuentras igual la próxima vez.
+5. Si no ves el panel, díselo a Claude y te lo resume en texto.
 
 ## Skills
 
 | Skill | Qué hace |
 | --- | --- |
 | **dashboard-marketing** | Abre el dashboard de marketing del servidor de Trantor y resuelve qué cuentas usar |
+| **panel-vivo** | Abre tu panel guardado en Trantor y lo cambia desde el chat: añadir, cambiar o quitar indicadores, gráficos y tablas, periodo y título |
 | **meta-rendimiento** | Analiza el rendimiento de las campañas de Meta (inversión, resultados, coste por resultado, ROAS) |
 | **meta-awareness** | Analiza el alcance, la frecuencia y los vídeos de las campañas de reconocimiento de Meta |
 | **meta-creatividades** | Analiza qué anuncios, formatos y textos de Meta funcionan |
