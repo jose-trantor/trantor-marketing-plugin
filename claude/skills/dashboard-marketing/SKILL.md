@@ -1,6 +1,6 @@
 ---
 name: dashboard-marketing
-description: Abre el dashboard de marketing de Trantor (Meta Ads, Instagram, Facebook y web) llamando a la tool marketing_dashboard del servidor. Úsala cuando el usuario pida un dashboard, panel, cuadro de mando o informe visual de su marketing, de sus anuncios, de sus redes o de su web, o cuando el panel pida la lectura de una pestaña. No construyas un artifact ni una página propia para esto.
+description: Abre el dashboard de diagnóstico de marketing de Trantor (8 pestañas de Meta Ads, Instagram, Facebook y web) llamando a la tool marketing_dashboard del servidor. Úsala cuando el usuario pida un dashboard, cuadro de mando o informe visual de su marketing, de sus anuncios, de sus redes o de su web, o cuando el panel pida la lectura de una pestaña. Si habla de "mi panel" o quiere añadir, cambiar o quitar un indicador o gráfico de su panel guardado, usa panel-vivo. No construyas un artifact ni una página propia para esto.
 ---
 
 # Dashboard de marketing

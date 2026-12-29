@@ -18,6 +18,10 @@ ga4_report                  # también ga4
 # dashboard-marketing: dashboard del servidor
 marketing_dashboard
 
+# panel-vivo: panel persistente del usuario, construido desde el chat
+live_dashboard
+update_dashboard
+
 # instagram
 instagram_insights
 instagram_media
